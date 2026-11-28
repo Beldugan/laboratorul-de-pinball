@@ -10,6 +10,7 @@
     this.hud = document.getElementById('hud');
     this.panel = document.getElementById('panel');
     this.subnav = document.getElementById('subnav');
+    this.side = document.getElementById('side');
     this.renderer = PB.E.createRenderer(this.canvas);
     PB.E.makeMaterials();
     for (var k in PB.E.mat) PB.E.mat[k].__shared = true;
@@ -47,7 +48,7 @@
   App.setMode = function (m, arg) {
     if (this.mode && this.mode.dispose) this.mode.dispose();
     PB.stopSpeak();
-    this.hud.innerHTML = ''; this.panel.innerHTML = '';
+    this.hud.innerHTML = ''; this.panel.innerHTML = ''; this.side.innerHTML = '';
     this.mode = Object.create(m);
     this.mode.init(this, arg);
     this.resize();
@@ -60,6 +61,7 @@
     document.body.setAttribute('data-mode', tab);
     this.subnav.innerHTML = '';
     if (tab === 'train' || tab === 'hist') {
+      setTimeout(function () { self.resize(); }, 0);
       var list = tab === 'train' ? PB.Training.list() : PB.History.list();
       sub = sub || list[0].id;
       this.currentSub = sub;

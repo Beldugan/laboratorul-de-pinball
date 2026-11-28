@@ -91,18 +91,20 @@
   };
 
   /* --------- interfața: panouri peste scenă --------- */
+  /* casetele de text și comenzile stau în coloana din stânga scenei */
+  function host(app) { return app.side || app.hud; }
   Lab.overlay = function (app, html) {
-    var d = document.createElement('div'); d.className = 't-overlay'; d.innerHTML = html; app.hud.appendChild(d); return d;
+    var d = document.createElement('div'); d.className = 't-overlay'; d.innerHTML = html; host(app).appendChild(d); return d;
   };
   Lab.controlsBar = function (app, html) {
-    var d = document.createElement('div'); d.className = 't-controls'; d.innerHTML = html; app.hud.appendChild(d); return d;
+    var d = document.createElement('div'); d.className = 't-controls'; d.innerHTML = html; host(app).appendChild(d); return d;
   };
   Lab.readButtons = function (app, getText) {
     var d = document.createElement('div'); d.className = 't-read';
     d.innerHTML = '<button class="btn">' + PB.t('readMe') + '</button><button class="btn">' + PB.t('stop') + '</button>';
     d.children[0].onclick = function () { PB.speak(getText()); };
     d.children[1].onclick = function () { PB.stopSpeak(); };
-    app.hud.appendChild(d); return d;
+    host(app).insertBefore(d, host(app).firstChild); return d;
   };
 
   /* verificarea unui răspuns numeric */
@@ -147,7 +149,14 @@
       },
       update: function (dt) { this.def.ctx.controls.update(); if (this.def.update) this.def.update(dt); },
       render: function (r) { r.render(this.def.ctx.scene, this.def.ctx.camera); },
-      resize: function () { },
+      /* când scena e mai îngustă decât 16:9, lărgim unghiul camerei ca tot ce se vedea în 16:9 să încapă */
+      resize: function (w, h) {
+        var cam = this.def.ctx.camera; if (!h) return;
+        if (this.fov0 === undefined) this.fov0 = cam.fov;
+        var a = w / h, t = Math.tan(this.fov0 * Math.PI / 360) * Math.pow(Math.max(1, (16 / 9) / a), 0.65);
+        cam.fov = Math.min(80, Math.atan(t) * 360 / Math.PI);
+        cam.aspect = a; cam.updateProjectionMatrix();
+      },
       dispose: function () {
         if (this.def.dispose) this.def.dispose();
         this.def.ctx.controls.dispose();

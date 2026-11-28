@@ -121,7 +121,7 @@
       this.tickEl = o.querySelector('#h1Tick');
       Lab.controlsBar(app, '<button class="btn primary" id="h1Go">' + PB.t('play') + '</button>');
       Lab.readButtons(app, function () { return PB.t('h1Title') + '. ' + PB.t('h1Text') + ' ' + PB.t('h1Link'); });
-      app.hud.querySelector('#h1Go').onclick = function () { PB.sfx.unlock(); self.reset(); self.running = true; };
+      app.side.querySelector('#h1Go').onclick = function () { PB.sfx.unlock(); self.reset(); self.running = true; };
       app.panel.innerHTML = '<div class="cols"><div class="card"><div class="timeline"><span class="date">~1600</span><span>Padova</span><span class="date">1638</span><span>„Discursuri despre două științe noi”</span></div><p class="formula">distanța ∝ timpul²  →  1, 4, 9, 16, 25</p></div><div class="card" id="h1Quiz"></div></div>';
       if (PB.lang === 'en') app.panel.querySelector('.timeline').innerHTML = '<span class="date">~1600</span><span>Padua</span><span class="date">1638</span><span>"Two New Sciences"</span>';
       Lab.quiz(app.panel.querySelector('#h1Quiz'), PB.t('h1Q'), 9, 0.1, PB.t('h1Explain'));
@@ -210,7 +210,7 @@
       this.stepEl = this.over.querySelector('#h2Step');
       Lab.controlsBar(app, '<button class="btn primary" id="h2Go">' + PB.t('play') + '</button>');
       Lab.readButtons(app, function () { return PB.t('h2Title') + '. ' + PB.t('h2Text'); });
-      app.hud.querySelector('#h2Go').onclick = function () { PB.sfx.unlock(); self.reset(); self.running = true; self.showMirror(); };
+      app.side.querySelector('#h2Go').onclick = function () { PB.sfx.unlock(); self.reset(); self.running = true; self.showMirror(); };
       app.panel.innerHTML = '<div class="cols"><div class="card"><div class="timeline"><span class="date">1829</span><span>' + (PB.lang === 'ro' ? '„lucru mecanic”, „energie cinetică”' : '"work", "kinetic energy"') + '</span><span class="date">1835</span><span>' + (PB.lang === 'ro' ? 'cartea despre biliard' : 'the billiards book') + '</span></div><p class="formula">' + (PB.lang === 'ro' ? 'energia de mișcare' : 'energy of motion') + ' = ½ · m · v²</p></div><div class="card" id="h2Quiz"></div></div>';
       Lab.choice(app.panel.querySelector('#h2Quiz'), PB.t('h2Q'), PB.t('h2A').split('|'), 1, PB.t('h2Explain'));
     },
@@ -322,8 +322,8 @@
       this.resEl = this.over.querySelector('#h3Res');
       Lab.controlsBar(app, '<label>' + PB.t('h3Angle') + ' <input type="range" id="h3A" min="3" max="25" value="5"> <span class="t-big" id="h3AV">5°</span></label><button class="btn primary" id="h3Go">' + PB.t('h3Go') + '</button>');
       Lab.readButtons(app, function () { return PB.t('h3Title') + '. ' + PB.t('h3Text'); });
-      app.hud.querySelector('#h3A').oninput = function (e) { self.angle = +e.target.value; app.hud.querySelector('#h3AV').textContent = self.angle + '°'; };
-      app.hud.querySelector('#h3Go').onclick = function () { PB.sfx.unlock(); self.fire(); };
+      app.side.querySelector('#h3A').oninput = function (e) { self.angle = +e.target.value; app.side.querySelector('#h3AV').textContent = self.angle + '°'; };
+      app.side.querySelector('#h3Go').onclick = function () { PB.sfx.unlock(); self.fire(); };
       app.panel.innerHTML = '<div class="cols"><div class="card"><div class="timeline"><span class="date">1942</span><span>Effingham, Surrey</span><span>' + (PB.lang === 'ro' ? 'bile de sticlă + praștie + bazin cu apă' : 'marbles + catapult + water tub') + '</span></div><p class="formula">' + (PB.lang === 'ro' ? 'unghi mic → ricoșeu · unghi mare → scufundare' : 'small angle → skip · big angle → sink') + '</p></div><div class="card" id="h3Quiz"></div></div>';
       Lab.choice(app.panel.querySelector('#h3Quiz'), PB.t('h3Q'), PB.t('h3A').split('|'), 0, PB.t('h3Explain'));
       this.resetMarble();
@@ -427,7 +427,7 @@
       this.over = Lab.overlay(app, '<h4>' + PB.t('h4Title') + '</h4><p id="h4Txt"></p><p id="h4Res" style="color:#ffe9b0;font-weight:700"></p>');
       Lab.controlsBar(app, '<button class="btn" id="h4a">' + PB.t('h4b1947') + '</button><button class="btn" id="h4b">' + PB.t('h4b1976') + '</button><button class="btn primary" id="h4Go">' + PB.t('play') + '</button>');
       Lab.readButtons(app, function () { return PB.t('h4Title') + '. ' + PB.t(self.era === '1947' ? 'h4Text1947' : 'h4Text1976'); });
-      var h = app.hud;
+      var h = app.side;
       h.querySelector('#h4a').onclick = function () { self.setEra('1947'); };
       h.querySelector('#h4b').onclick = function () { self.setEra('1976'); };
       h.querySelector('#h4Go').onclick = function () { PB.sfx.unlock(); self.play(); };

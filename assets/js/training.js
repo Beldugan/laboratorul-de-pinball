@@ -125,7 +125,7 @@
         '<button class="btn teal" id="t1Chal">' + PB.t('t1Chal') + '</button>' +
         '<button class="btn" id="t1Mir" style="display:none">' + PB.t('t1Mirror') + '</button>');
       Lab.readButtons(app, function () { return PB.t('t1Title') + '. ' + PB.t('t1Text') + (self.mode === 'chal' ? ' ' + PB.t('t1ChalText') : ''); });
-      var h = app.hud;
+      var h = app.side;
       h.querySelector('#t1Ang').oninput = function (e) { self.angle = +e.target.value; h.querySelector('#t1AngV').textContent = self.angle + '°'; self.aim(); };
       h.querySelector('#t1Go').onclick = function () { PB.sfx.unlock(); self.fire(); };
       h.querySelector('#t1Real').onchange = function (e) { self.real = e.target.checked; self.aim(); if (self.real) self.over.querySelector('#t1Res').innerHTML = '<span style="font-size:.85rem">' + PB.t('t1RealNote') + '</span>'; };
@@ -182,7 +182,7 @@
       this.cupX = this.L.x + 2 * d * Math.tan(E.rad(th));
       this.cup.position.set(this.cupX, this.Y + 0.01, this.L.z); this.cup.visible = true;
       this.ghost.position.set(this.cupX, this.Y + 0.01, 2 * (this.wallZ + this.R) - this.L.z); this.ghost.visible = false;
-      this.app.hud.querySelector('#t1Mir').style.display = '';
+      this.app.side.querySelector('#t1Mir').style.display = '';
       this.resEl.innerHTML = '<span style="font-size:.9rem">' + PB.t('t1ChalText') + '</span>';
       if (this.mirrorLine) { this.ctx.scene.remove(this.mirrorLine); this.mirrorLine = null; }
     },
@@ -246,7 +246,7 @@
       this.over = Lab.overlay(app, '<h4>' + PB.t('t2Title') + '</h4><p>' + PB.t('t2Text') + '</p><p id="t2Res" class="t-big" style="text-align:left;min-width:0;font-size:.95rem"></p>');
       Lab.controlsBar(app, '<label>' + PB.t('t2Offset') + ' <input type="range" id="t2Off" min="-90" max="90" value="35"> <span class="t-big" id="t2OffV"></span></label><button class="btn primary" id="t2Go">' + PB.t('launch') + '</button>');
       Lab.readButtons(app, function () { return PB.t('t2Title') + '. ' + PB.t('t2Text'); });
-      var h = app.hud;
+      var h = app.side;
       h.querySelector('#t2Off').oninput = function (e) { self.offset = +e.target.value / 100; self.reset(); };
       h.querySelector('#t2Go').onclick = function () { PB.sfx.unlock(); self.fire(); };
       this.resEl = this.over.querySelector('#t2Res');
@@ -271,7 +271,7 @@
     clearMarks: function () { var m = this.marks; while (m.children.length) { var c = m.children.pop(); if (c.geometry) c.geometry.dispose(); } },
     reset: function () {
       var g = this.geo();
-      this.app.hud.querySelector('#t2OffV').textContent = Math.round(g.aIn) + '°';
+      this.app.side.querySelector('#t2OffV').textContent = Math.round(g.aIn) + '°';
       this.ball.position.set(g.P.x, this.Y + this.R, 2.6);
       this.anim = null; this.clearMarks();
       var Y = this.Y + 0.03;
@@ -319,7 +319,7 @@
     id: 'energy', title: function () { return PB.t('t3'); },
     build: function (app) {
       var self = this;
-      var ctx = this.ctx = Lab.scene(app, { cam: [0, 3.2, 7.4], target: [0, 1.1, 0], maxPolar: Math.PI * 0.62, fov: 40 });
+      var ctx = this.ctx = Lab.scene(app, { cam: [0, 1.95, 5.5], target: [-0.1, 0.6, 0], maxPolar: Math.PI * 0.62, fov: 40, minDist: 1.5 });
       var S = ctx.scene;
       Lab.bench(ctx, 8, 3, 0);
       // rigla de 1 m (fundal)
@@ -367,8 +367,8 @@
       this.over = Lab.overlay(app, '<h4>' + PB.t('t3Title') + '</h4><p>' + PB.t('t3Text') + '</p><div id="t3Tab"></div>');
       Lab.controlsBar(app, '<button class="btn primary" id="t3Go">' + PB.t('t3Drop') + '</button><label>' + PB.t('t3Slow') + ' <input type="range" id="t3Slow" min="15" max="100" value="50"></label>');
       Lab.readButtons(app, function () { return PB.t('t3Title') + '. ' + PB.t('t3Text'); });
-      app.hud.querySelector('#t3Go').onclick = function () { PB.sfx.unlock(); self.reset(); self.running = true; };
-      app.hud.querySelector('#t3Slow').oninput = function (e) { self.slow = e.target.value / 100; };
+      app.side.querySelector('#t3Go').onclick = function () { PB.sfx.unlock(); self.reset(); self.running = true; };
+      app.side.querySelector('#t3Slow').oninput = function (e) { self.slow = e.target.value / 100; };
       this.tab = this.over.querySelector('#t3Tab');
       app.panel.innerHTML = '<div class="cols"><div class="card">' + PB.t('t3Panel') + '</div><div class="card" id="t3Quiz"></div></div>';
       Lab.quiz(app.panel.querySelector('#t3Quiz'), PB.t('t3Q'), 52, 2, PB.t('t3Explain'));
@@ -402,18 +402,19 @@
           c.y = floorY;
           if (Math.abs(c.v) > 0.3) {
             c.v = -c.v * c.e; c.rising = true;
+            c.nextPeak = (c.v * c.v) / (2 * g);   // înălțimea exactă a săriturii
             var s = Math.abs(c.v); if (s > 1) (c.e > 0.8 ? PB.sfx.clack() : c.e > 0.5 ? PB.sfx.rubber(s * 6) : null);
           } else c.v = 0;
         }
         if (c.rising && c.v <= 0) {
           c.rising = false;
-          var h = c.y - floorY;
+          var h = c.nextPeak !== undefined ? c.nextPeak : c.y - floorY;
           if (c.peaks.length < 3 && h > 0.005) {
             c.peaks.push(h); changed = true;
             var mk = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.006, 0.006), new THREE.MeshBasicMaterial({ color: new THREE.Color(c.col) }));
-            mk.position.set(c.x, c.y, 0.12); c.marks.add(mk);
+            mk.position.set(c.x, floorY + h, 0.12); c.marks.add(mk);
             var lab = E.textSprite(Math.round(h * 100) + ' cm', { height: 0.1, color: c.col, bg: 'rgba(0,0,0,0.6)' });
-            lab.position.set(c.x + 0.42, c.y, 0.12); c.marks.add(lab);
+            lab.position.set(c.x + 0.42, floorY + h, 0.12); c.marks.add(lab);
           }
         }
         c.ball.position.y = c.y;
@@ -452,8 +453,8 @@
       this.over = Lab.overlay(app, '<h4>' + PB.t('t4Title') + '</h4><p>' + PB.t('t4Text') + '</p><p id="t4Res" class="t-big" style="text-align:left;min-width:0;font-size:.95rem"></p>');
       Lab.controlsBar(app, '<label>' + PB.t('t4Where') + ' <input type="range" id="t4F" min="10" max="95" value="60"> <span class="t-big" id="t4FV">60%</span></label><button class="btn primary" id="t4Go">' + PB.t('t4Shot') + '</button>');
       Lab.readButtons(app, function () { return PB.t('t4Title') + '. ' + PB.t('t4Text'); });
-      app.hud.querySelector('#t4F').oninput = function (e) { self.frac = e.target.value / 100; app.hud.querySelector('#t4FV').textContent = e.target.value + '%'; self.showMarker(); };
-      app.hud.querySelector('#t4Go').onclick = function () { PB.sfx.unlock(); self.fire(); };
+      app.side.querySelector('#t4F').oninput = function (e) { self.frac = e.target.value / 100; app.side.querySelector('#t4FV').textContent = e.target.value + '%'; self.showMarker(); };
+      app.side.querySelector('#t4Go').onclick = function () { PB.sfx.unlock(); self.fire(); };
       this.resEl = this.over.querySelector('#t4Res');
       app.panel.innerHTML = '<div class="cols"><div class="card">' + PB.t('t4Panel') + '</div><div class="card" id="t4Quiz"></div></div>';
       Lab.quiz(app.panel.querySelector('#t4Quiz'), PB.t('t4Q'), 2.0, 0.1, PB.t('t4Explain'));
