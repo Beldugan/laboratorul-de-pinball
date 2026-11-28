@@ -9,7 +9,7 @@
       launch: '▶ Lansează', angleFromNormal: 'Unghiul față de normală',
       // T1
       t1Title: 'Ricoșeul: unghiul de impact = unghiul de ricoșeu',
-      t1Text: 'Bila pleacă spre perete. Linia punctată albă este <b>normala</b>: o linie perpendiculară pe perete, exact în punctul unde lovește bila. Unghiul cu care bila vine față de normală (<b>unghiul de impact</b>) este egal cu unghiul cu care pleacă (<b>unghiul de ricoșeu</b>).',
+      t1Text: 'Linia punctată roșie arată încotro ochește tunul. Bila pleacă spre perete. Linia punctată albastră este <b>normala</b>: o linie perpendiculară pe perete, exact în punctul unde lovește bila. Unghiul cu care bila vine față de normală (<b>unghiul de impact</b>) este egal cu unghiul cu care pleacă (<b>unghiul de ricoșeu</b>).',
       t1Real: 'Perete real (cauciuc)', t1Chal: '🎯 Provocarea cupei', t1Mirror: '🪞 Trucul oglinzii',
       t1RealNote: 'La un perete real, bila pierde o parte din viteza care intră în perete. De aceea pleacă puțin mai „culcată”: ricoșeul e mai mare decât impactul, iar energia scade.',
       t1ChalText: 'Alege unghiul ca bila să intre în cupă după un singur ricoșeu. Ai 3 încercări pentru o stea.',
@@ -48,7 +48,7 @@
       t1: '↗️ The bounce', t2: '🔴 The round bumper', t3: '⚡ Energy that gets lost', t4: '🦶 The flipper',
       launch: '▶ Launch', angleFromNormal: 'Angle from the normal',
       t1Title: 'The bounce: angle of impact = angle of bounce',
-      t1Text: 'The ball rolls towards the wall. The white dotted line is the <b>normal</b>: a line at right angles to the wall, exactly where the ball hits. The angle the ball arrives at, measured from the normal (<b>angle of impact</b>), equals the angle it leaves at (<b>angle of bounce</b>).',
+      t1Text: 'The red dotted line shows where the cannon is aiming. The ball rolls towards the wall. The blue dotted line is the <b>normal</b>: a line at right angles to the wall, exactly where the ball hits. The angle the ball arrives at, measured from the normal (<b>angle of impact</b>), equals the angle it leaves at (<b>angle of bounce</b>).',
       t1Real: 'Real wall (rubber)', t1Chal: '🎯 Cup challenge', t1Mirror: '🪞 Mirror trick',
       t1RealNote: 'At a real wall the ball loses part of the speed going into the wall. That is why it leaves a little "flatter": the bounce angle is bigger than the impact angle, and energy drops.',
       t1ChalText: 'Choose the angle so the ball drops into the cup after one bounce. You have 3 tries for a star.',
@@ -154,18 +154,18 @@
       this.clearMarks();
       var p = this.path(), Y = this.Y + 0.03, P = p.P;
       // linia de ochire (punctată)
-      this.marks.add(E.dashed([new THREE.Vector3(this.L.x, Y, this.L.z), new THREE.Vector3(P.x, Y, P.z)], 0xffd36b, 0.12));
+      this.marks.add(E.dashed([new THREE.Vector3(this.L.x, Y, this.L.z), new THREE.Vector3(P.x, Y, P.z)], 0xc81e1e, 0.16, 0.04));
     },
     drawImpact: function (p) {
       var Y = this.Y + 0.02, P = p.P, m = this.marks;
       var prot = Lab.protractor(1.25); prot.position.set(P.x, Y + 0.005, P.z + 0.0); m.add(prot);
       prot.rotation.z = Math.PI; // 0° pe normală, deschis spre masă
-      m.add(E.dashed([new THREE.Vector3(P.x, Y + 0.01, P.z), new THREE.Vector3(P.x, Y + 0.01, P.z + 2.0)], 0xffffff, 0.1));
+      m.add(E.dashed([new THREE.Vector3(P.x, Y + 0.01, P.z), new THREE.Vector3(P.x, Y + 0.01, P.z + 2.0)], 0x1d3fbf, 0.14, 0.04));
       var aIn = this.angle, aOut = p.aOut;
       // arcele unghiurilor (de la normală spre direcția de venire și cea de plecare)
       var base = Math.PI / 2; // direcția +z
-      m.add(E.angleArc(P.x, P.z, Y + 0.02, base, base + E.rad(aIn), 0.95, 0x6fb8ff));
-      m.add(E.angleArc(P.x, P.z, Y + 0.02, base, base - E.rad(aOut), 0.8, 0x6fdc8c));
+      m.add(E.angleArc(P.x, P.z, Y + 0.02, base, base + E.rad(aIn), 0.95, 0x1d3fbf));
+      m.add(E.angleArc(P.x, P.z, Y + 0.02, base, base - E.rad(aOut), 0.8, 0x0f7a35));
       var l1 = E.textSprite(Math.round(aIn) + '°', { height: 0.42, color: '#9fd0ff' }); l1.position.set(P.x - Math.sin(E.rad(aIn / 2)) * 1.35, Y + 0.35, P.z + Math.cos(E.rad(aIn / 2)) * 1.35); m.add(l1);
       var l2 = E.textSprite(Math.round(aOut) + '°', { height: 0.42, color: '#a8f0bb' }); l2.position.set(P.x + Math.sin(E.rad(aOut / 2)) * 1.2, Y + 0.35, P.z + Math.cos(E.rad(aOut / 2)) * 1.2); m.add(l2);
     },
@@ -190,7 +190,7 @@
       this.ghost.visible = true;
       if (this.mirrorLine) this.ctx.scene.remove(this.mirrorLine);
       var Y = this.Y + 0.04;
-      this.mirrorLine = E.dashed([new THREE.Vector3(this.L.x, Y, this.L.z), new THREE.Vector3(this.ghost.position.x, Y, this.ghost.position.z)], 0xd9a8ff, 0.12);
+      this.mirrorLine = E.dashed([new THREE.Vector3(this.L.x, Y, this.L.z), new THREE.Vector3(this.ghost.position.x, Y, this.ghost.position.z)], 0x6d28d9, 0.16, 0.04);
       this.ctx.scene.add(this.mirrorLine);
       this.resEl.innerHTML = '<span style="font-size:.9rem">' + PB.t('t1MirrorText') + '</span>';
     },
@@ -220,9 +220,9 @@
       this.ball.position.set(a.pos.x, this.Y + this.R, a.pos.z);
       this.ball.rotation.z -= step / this.R;
       a.trail.push(new THREE.Vector3(a.pos.x, this.Y + 0.03, a.pos.z));
-      if (a.trail.length % 4 === 0) {
+      if (a.trail.length % 6 === 0) {
         if (this.trailLine) { this.marks.remove(this.trailLine); this.trailLine.geometry.dispose(); }
-        this.trailLine = E.line(a.trail, 0xffd36b, 0.9); this.marks.add(this.trailLine);
+        this.trailLine = E.ribbon(a.trail.filter(function (p, i) { return i % 3 === 0; }).concat([a.trail[a.trail.length - 1]]), 0xd9480f, 0.035); this.marks.add(this.trailLine);
       }
     }
   };

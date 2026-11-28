@@ -154,12 +154,26 @@
     return s;
   };
 
-  /* linie punctată 3D */
-  E.dashed = function (pts, color, dash) {
-    var g = new THREE.BufferGeometry().setFromPoints(pts);
-    var l = new THREE.Line(g, new THREE.LineDashedMaterial({ color: color || 0xffffff, dashSize: dash || 0.15, gapSize: (dash || 0.15) * 0.7, depthTest: false, transparent: true }));
-    l.computeLineDistances(); l.renderOrder = 15;
-    return l;
+  /* linie punctată 3D, groasă (liniile WebGL obișnuite au doar 1 pixel și nu se văd bine) */
+  var dashGeo = null;
+  E.dashed = function (pts, color, dash, radius) {
+    dash = dash || 0.15; radius = radius || 0.022;
+    if (!dashGeo) { dashGeo = new THREE.CylinderGeometry(1, 1, 1, 8, 1); dashGeo.rotateX(Math.PI / 2); }
+    var g = new THREE.Group();
+    var mat = new THREE.MeshBasicMaterial({ color: new THREE.Color(color || 0xffffff).convertSRGBToLinear(), depthTest: false, transparent: true, toneMapped: false });
+    var gap = dash * 0.7;
+    for (var k = 0; k < pts.length - 1; k++) {
+      var a = pts[k], b = pts[k + 1], d = b.clone().sub(a), L = d.length(); d.normalize();
+      for (var t = 0; t < L; t += dash + gap) {
+        var len = Math.min(dash, L - t);
+        var m = new THREE.Mesh(dashGeo, mat);
+        m.position.copy(a).addScaledVector(d, t + len / 2);
+        m.lookAt(m.position.clone().add(d));
+        m.scale.set(radius, radius, len);
+        m.renderOrder = 15; g.add(m);
+      }
+    }
+    return g;
   };
   E.line = function (pts, color, opacity) {
     var g = new THREE.BufferGeometry().setFromPoints(pts);
@@ -171,7 +185,7 @@
     var pts = [], n = 24;
     for (var i = 0; i <= n; i++) { var a = a0 + (a1 - a0) * i / n; pts.push(new THREE.Vector3(cx + Math.cos(a) * r, y, cz + Math.sin(a) * r)); }
     var c = new THREE.CatmullRomCurve3(pts);
-    var mesh = new THREE.Mesh(new THREE.TubeGeometry(c, 32, Math.max(0.012, r * 0.03), 6, false), new THREE.MeshBasicMaterial({ color: color || 0xffd36b, depthTest: false, transparent: true }));
+    var mesh = new THREE.Mesh(new THREE.TubeGeometry(c, 32, Math.max(0.012, r * 0.03), 6, false), new THREE.MeshBasicMaterial({ color: new THREE.Color(color || 0xffd36b).convertSRGBToLinear(), depthTest: false, transparent: true, toneMapped: false }));
     mesh.renderOrder = 16;
     return mesh;
   };
@@ -179,7 +193,7 @@
   E.ribbon = function (pts, color, w) {
     var curve = new THREE.CatmullRomCurve3(pts, false, 'catmullrom', 0);
     var m = new THREE.Mesh(new THREE.TubeGeometry(curve, Math.max(8, pts.length * 4), w || 0.03, 6, false),
-      new THREE.MeshBasicMaterial({ color: color || 0xffd36b, transparent: true, opacity: 0.9, depthTest: false }));
+      new THREE.MeshBasicMaterial({ color: new THREE.Color(color || 0xffd36b).convertSRGBToLinear(), transparent: true, opacity: 0.95, depthTest: false, toneMapped: false }));
     m.renderOrder = 14; return m;
   };
   E.arrow = function (from, dir, len, color) {
