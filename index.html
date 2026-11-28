@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Laboratorul de pinball · The Pinball Lab</title>
+<meta name="description" content="Aplicație 3D pentru copii: ricoșeuri, unghiuri de impact și pierderea de energie, momente din istorie, un atelier în care îți construiești masa de pinball și jocul propriu-zis.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎯</text></svg>">
+<link rel="stylesheet" href="assets/css/style.css?v=1">
+</head>
+<body data-mode="train">
+<header class="top">
+  <div class="title">
+    <h1 data-i18n="appTitle">🎯 Laboratorul de pinball</h1>
+    <p data-i18n="appSub"></p>
+  </div>
+  <div class="tools">
+    <button class="pill" data-lang="ro">RO</button>
+    <button class="pill" data-lang="en">EN</button>
+    <button class="pill" id="muteBtn" title="sunet">🔊</button>
+  </div>
+</header>
+<nav class="tabs" role="tablist">
+  <button role="tab" data-tab="train" data-i18n="tabTrain"></button>
+  <button role="tab" data-tab="hist" data-i18n="tabHist"></button>
+  <button role="tab" data-tab="build" data-i18n="tabBuild"></button>
+  <button role="tab" data-tab="play" data-i18n="tabPlay"></button>
+</nav>
+<div class="subnav" id="subnav"></div>
+<main class="stage-wrap">
+  <div id="stage">
+    <canvas id="c"></canvas>
+    <div id="hud"></div>
+  </div>
+</main>
+<section id="panel" class="panel"></section>
+
+<script src="assets/vendor/three.min.js"></script>
+<script src="assets/vendor/RoomEnvironment.js"></script>
+<script src="assets/vendor/OrbitControls.js"></script>
+<script src="assets/js/i18n.js"></script>
+<script src="assets/js/sound.js"></script>
+<script src="assets/js/engine.js"></script>
+<script src="assets/js/physics.js"></script>
+<script src="assets/js/layouts.js"></script>
+<script src="assets/js/art.js"></script>
+<script src="assets/js/lab.js"></script>
+<script src="assets/js/table.js"></script>
+<script src="assets/js/game.js"></script>
+<script src="assets/js/builder.js"></script>
+<script src="assets/js/training.js"></script>
+<script src="assets/js/history.js"></script>
+<script src="assets/js/app.js"></script>
+</body>
+</html>
