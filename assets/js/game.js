@@ -81,22 +81,25 @@
 
   Game.buildHud = function () {
     var hud = this.app.hud, self = this;
-    hud.innerHTML =
+    var side = this.app.side;
+    side.innerHTML =
       '<div class="g-top">' +
       '<div class="g-box"><span>' + PB.t('gScore') + '</span><b id="gScore">0</b></div>' +
       '<div class="g-box"><span>' + PB.t('gBall') + '</span><b id="gBall">1/3</b></div>' +
       '<div class="g-box"><span>' + PB.t('gBest') + '</span><b id="gBest">0</b></div>' +
       '</div>' +
+      '<div class="g-ana" id="gAna"><h4>🔍 ' + PB.t('gAnalysis') + '</h4><div id="gLast" class="g-last"></div>' +
+      '<table><thead><tr><th>' + PB.t('gColWhat') + '</th><th>' + PB.t('gColIn') + '</th><th>' + PB.t('gColOut') + '</th><th>' + PB.t('gColV') + '</th><th>' + PB.t('gColE') + '</th></tr></thead><tbody id="gRows"></tbody></table></div>';
+    hud.innerHTML =
       '<div class="g-msg" id="gMsg"></div>' +
       '<div class="g-power"><span>' + PB.t('gPower') + '</span><div><i id="gPow"></i></div></div>' +
-      '<div class="g-ana" id="gAna"><h4>🔍 ' + PB.t('gAnalysis') + '</h4><div id="gLast" class="g-last"></div>' +
-      '<table><thead><tr><th>' + PB.t('gColWhat') + '</th><th>' + PB.t('gColIn') + '</th><th>' + PB.t('gColOut') + '</th><th>' + PB.t('gColV') + '</th><th>' + PB.t('gColE') + '</th></tr></thead><tbody id="gRows"></tbody></table></div>' +
       '<div class="g-labels" id="gLabels"></div>' +
       '<div class="g-touch"><button data-k="L">◀</button><button data-k="SP">⤒</button><button data-k="R">▶</button></div>';
+    var q = function (sel) { return hud.querySelector(sel) || side.querySelector(sel); };
     this.el = {
-      score: hud.querySelector('#gScore'), ball: hud.querySelector('#gBall'), best: hud.querySelector('#gBest'),
-      msg: hud.querySelector('#gMsg'), pow: hud.querySelector('#gPow'), ana: hud.querySelector('#gAna'),
-      last: hud.querySelector('#gLast'), rows: hud.querySelector('#gRows'), labels: hud.querySelector('#gLabels')
+      score: q('#gScore'), ball: q('#gBall'), best: q('#gBest'),
+      msg: q('#gMsg'), pow: q('#gPow'), ana: q('#gAna'),
+      last: q('#gLast'), rows: q('#gRows'), labels: q('#gLabels')
     };
     this.el.best.textContent = this.best;
     hud.querySelectorAll('.g-touch button').forEach(function (b) {
@@ -146,7 +149,11 @@
 
   Game.key = function (e, down) {
     var k = e.code;
-    if (['ArrowLeft', 'ArrowRight', 'Space', 'ArrowUp', 'ArrowDown'].indexOf(k) >= 0) e.preventDefault();
+    if (['ArrowLeft', 'ArrowRight', 'Space', 'ArrowUp', 'ArrowDown'].indexOf(k) >= 0) {
+      e.preventDefault();
+      var ae = document.activeElement;   // un buton sau o listă rămase selectate nu trebuie să „fure” tastele
+      if (ae && ae !== document.body && /BUTTON|SELECT|INPUT/.test(ae.tagName)) ae.blur();
+    }
     if (e.repeat) return;
     if (k === 'ArrowLeft' || k === 'KeyZ') this.input('L', down);
     else if (k === 'ArrowRight' || k === 'Slash' || k === 'KeyM') this.input('R', down);
@@ -179,6 +186,9 @@
     var b = this.world.ball, p = this.table.plungerPull;
     this.table.plungerPull = 0;
     if (b.active && b.x > PB.TableGeom.LANE_X0 && b.z > 3.4) {
+      // vârful arcului revine imediat în poziția de repaus; bila pleacă de deasupra lui (altfel ar rămâne sub el)
+      var tip = this.table.plungerTip; tip.az = tip.bz = 4.3;
+      b.z = Math.min(b.z, 4.3 - 0.27);
       b.vz = -(5.5 + 17 * p); b.vx = 0;
       PB.sfx.plunger(p);
       if (this.state === 'ready') { this.state = 'play'; this.saveT = this.ballSaveOn ? 8 : 0; this.message('', 0.01); }

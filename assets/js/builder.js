@@ -111,13 +111,14 @@
   B.buildHud = function () {
     var self = this, hud = this.app.hud;
     var tools = [['select', 'bSelect'], ['bumper', 'bBumper'], ['post', 'bPost'], ['target', 'bTarget'], ['deflector', 'bDeflector'], ['delete', 'bDelete']];
-    hud.innerHTML = '<div class="b-palette">' + tools.map(function (t) { return '<button data-tool="' + t[0] + '">' + PB.t(t[1]) + '</button>'; }).join('') +
+    var side = this.app.side;
+    side.innerHTML = '<div class="b-palette">' + tools.map(function (t) { return '<button data-tool="' + t[0] + '">' + PB.t(t[1]) + '</button>'; }).join('') +
       '<div style="display:flex;gap:6px"><button data-rot="-15" style="min-width:0;flex:1">⟲ Q</button><button data-rot="15" style="min-width:0;flex:1">⟳ E</button></div>' +
       '<div class="b-count" id="bCount" style="font-size:.8rem;color:#a9b2c3;padding:2px 4px"></div></div>' +
-      '<div class="b-info" id="bInfo"></div><div class="b-tip" id="bTip"></div>';
-    hud.querySelectorAll('[data-tool]').forEach(function (b) { b.onclick = function () { self.setTool(b.getAttribute('data-tool')); }; });
-    hud.querySelectorAll('[data-rot]').forEach(function (b) { b.onclick = function () { self.rotateSel(+b.getAttribute('data-rot')); }; });
-    this.el = { info: hud.querySelector('#bInfo'), tip: hud.querySelector('#bTip'), count: hud.querySelector('#bCount') };
+      '<div class="b-tip" id="bTip"></div><div class="b-info" id="bInfo"></div>';
+    side.querySelectorAll('[data-tool]').forEach(function (b) { b.onclick = function () { self.setTool(b.getAttribute('data-tool')); }; });
+    side.querySelectorAll('[data-rot]').forEach(function (b) { b.onclick = function () { self.rotateSel(+b.getAttribute('data-rot')); }; });
+    this.el = { info: side.querySelector('#bInfo'), tip: side.querySelector('#bTip'), count: side.querySelector('#bCount') };
     this.setTool('select');
   };
 
@@ -178,7 +179,7 @@
 
   B.setTool = function (t) {
     this.tool = t;
-    this.app.hud.querySelectorAll('[data-tool]').forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-tool') === t); });
+    this.app.side.querySelectorAll('[data-tool]').forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-tool') === t); });
     this.el.tip.textContent = PB.t(t === 'select' ? 'bTipSel' : t === 'delete' ? 'bTipDel' : 'bTipAdd');
     if (t !== 'select') this.select(null);
     if (this.ghost) this.ghost.visible = false;
@@ -364,7 +365,7 @@
       html += '<table><tr><th>' + PB.t('bNr') + '</th><th>' + PB.t('bWhat') + '</th><th>' + PB.t('bAngle') + '</th><th>' + PB.t('bKeep') + '</th><th>' + PB.t('bLeft') + '</th></tr>';
       res.hits.forEach(function (h, k) {
         var keep = h.step;
-        html += '<tr><td>' + (k + 1) + '</td><td>' + PB.t('k_' + h.kind) + '</td><td>' + Math.round(E.deg(h.angle)) + '° → ' + Math.round(E.deg(h.angle)) + '°</td><td class="' + (keep > 1 ? 'up' : 'down') + '">' +
+        html += '<tr><td>' + (k + 1) + '</td><td>' + PB.t('k_' + h.kind) + '</td><td>' + Math.round(E.deg(h.angle)) + '°</td><td class="' + (keep > 1 ? 'up' : 'down') + '">' +
           (keep > 1 ? '+' + Math.round((keep - 1) * 100) + '%' : Math.round(keep * 100) + '%') + '</td><td><b>' + Math.round(h.energy * 100) + '%</b></td></tr>';
       });
       html += '</table>';

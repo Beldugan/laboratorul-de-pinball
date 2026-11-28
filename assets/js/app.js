@@ -60,8 +60,8 @@
     document.querySelectorAll('.tabs [data-tab]').forEach(function (b) { b.setAttribute('aria-selected', b.getAttribute('data-tab') === tab ? 'true' : 'false'); });
     document.body.setAttribute('data-mode', tab);
     this.subnav.innerHTML = '';
+    setTimeout(function () { self.resize(); }, 0);
     if (tab === 'train' || tab === 'hist') {
-      setTimeout(function () { self.resize(); }, 0);
       var list = tab === 'train' ? PB.Training.list() : PB.History.list();
       sub = sub || list[0].id;
       this.currentSub = sub;
@@ -85,7 +85,7 @@
     var layout = id === 'custom' ? PB.loadCustom() : PB.cloneLayout(PB.PRESETS[id] || PB.PRESETS.astrolab);
     if (!layout) layout = PB.cloneLayout(PB.PRESETS.astrolab);
     if (id === 'custom') layout.id = 'custom';
-    if (this.current !== 'play') { this.current = 'play'; document.querySelectorAll('.tabs [data-tab]').forEach(function (b) { b.setAttribute('aria-selected', b.getAttribute('data-tab') === 'play' ? 'true' : 'false'); }); document.body.setAttribute('data-mode', 'play'); this.subnav.innerHTML = ''; }
+    if (this.current !== 'play') { this.current = 'play'; document.querySelectorAll('.tabs [data-tab]').forEach(function (b) { b.setAttribute('aria-selected', b.getAttribute('data-tab') === 'play' ? 'true' : 'false'); }); document.body.setAttribute('data-mode', 'play'); this.subnav.innerHTML = ''; var me = this; setTimeout(function () { me.resize(); }, 0); }
     this.setMode(PB.Game, layout);
   };
 
